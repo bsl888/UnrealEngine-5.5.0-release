@@ -48,7 +48,7 @@ struct FProjectionShadingInfo
 	bool bIsHair;
 	bool bIsSubsurface;
 	bool bDisableBackFaceCulling;
-	//bool bIsCelToon;
+	bool bIsCelToon;
 	float3 WorldNormal;
 };
 
@@ -73,7 +73,7 @@ FProjectionShadingInfo GetProjectionShadingInfo(uint2 PixelPos)
 	Out.bIsValid = SubstratePixelHeader.IsSubstrateMaterial();
 	Out.bIsHair = BSDFType == SUBSTRATE_BSDF_TYPE_HAIR;
 	//自定义
-	//Out.bIsCelToon = GBufferData.ShadingModelID == SHADINGMODELID_CELTOON;
+	Out.bIsCelToon = GBufferData.ShadingModelID == SHADINGMODELID_CELTOON;
 	//END
 	Out.WorldNormal = TopLayerData.WorldNormal;
 	Out.bIsSubsurface = SSSType != SSS_TYPE_INVALID; // legacy IsSubsurfaceModel is true for subsurface profile, eyes, etc.
@@ -186,9 +186,9 @@ FVirtualShadowMapSampleResult ProjectLight(
 	const FSubsurfaceOpacityMFP SubsurfaceOpacityMFP)
 {
 	const bool bIsHairInput = InputType == INPUT_TYPE_HAIRSTRANDS;
-	bool bBackfaceCull = (bCullBackfacingPixels > 0) && !bIsHairInput && !ShadingInfo.bDisableBackFaceCulling;
+  //bool bBackfaceCull = (bCullBackfacingPixels > 0) && !bIsHairInput && !ShadingInfo.bDisableBackFaceCulling;
   //自定义：只有当当前像素的ShadingModel（着色模型）【不属于毛发】、【不属于次表面】、【不属于Celtoon】时，才启用背面剔除功能。
-  //bool bBackfaceCull = (bCullBackfacingPixels > 0) && !bIsHairInput && !ShadingInfo.bIsSubsurface && !ShadingInfo.bIsCelToon;
+    bool bBackfaceCull = (bCullBackfacingPixels > 0) && !bIsHairInput && !ShadingInfo.bIsSubsurface && !ShadingInfo.bIsCelToon;
   //END
 #if VISUALIZE
 	// Modes more related to the shadow depth rendering don't want to see the projection culling
