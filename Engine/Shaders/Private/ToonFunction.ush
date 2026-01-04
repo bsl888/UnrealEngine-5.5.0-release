@@ -1,0 +1,36 @@
+float3 ToonStep(float feather, float halfLambert, float threshold = 0.5f)
+{
+    return smoothstep(threshold - feather, threshold + feather, halfLambert);
+}
+
+half Fresnel(half Exponent, half BaseReflectionFraction, half3 N, half V)
+{
+    half NoV = dot(N, V);
+    NoV = max(NoV, 0.0f);
+    half Fres = pow(abs(1 - max(NoV, 0.0f)), Exponent);
+    Fres = Fres * (1 - BaseReflectionFraction) + BaseReflectionFraction;
+    return Fres;
+}
+float StrandSpecular(float3 T, float3 V, float3 L, float exponent, float scale)
+{
+    float3 H = normalize(L + V);
+    float dotTH = dot(T, H);
+    float sinTH = sqrt(1.0 - dotTH * dotTH);
+    float dirAtten = smoothstep(-1.0, 0.0, dotTH);
+    return dirAtten * pow(sinTH, exponent) * scale;
+}
+float3 ShiftT(float3 T, float3 N, float shift)
+{
+    return normalize(T + shift * N);
+}
+
+float CalShadowMask(float X, float Y)
+{
+    Y *= 0.1f;
+    return smoothstep(0.5f - Y, 0.5f + Y, X);
+}
+
+float GetToonSurfaceShadow(float Shadow, float ShadowAttenuationSpeed)
+{
+    return CalShadowMask(Shadow, ShadowAttenuationSpeed);
+}
